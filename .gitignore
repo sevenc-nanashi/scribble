@@ -133,6 +133,7 @@ dist
 .pnp.*
 
 # Cloudflare
+.cloudflare/
 .wrangler/
 .dev.vars*
 !.dev.vars.example

@@ -3,7 +3,8 @@
   "scripts": {
     "dev": "vike dev",
     "build": "vike build",
-    "preview": "vike build && vike preview",
+    "deploy": "cf deploy",
+    "preview": "vike build && vite preview",
     "typecheck": "tsrs --runExternalCode --fast"
   },
   "dependencies": {
@@ -19,8 +20,10 @@
     "vue": "^3.5.46"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "2.0.0-rc.9",
     "@fontsource/m-plus-1p": "^5.3.0",
     "@types/node": "^26.6.11",
+    "cf": "1.0.0-rc.7",
     "tsrs": "7.1.0-beta.tsrs9",
     "vite": "^8.4.1",
     "vize": "^0.837.0"
