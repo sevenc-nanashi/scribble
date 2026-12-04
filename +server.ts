@@ -4,6 +4,7 @@ import type { Server } from "vike/types";
 import { serveImage } from "./pages/image.server";
 
 const app = new Hono();
+vike(app);
 
 app.get("/", (c) => c.redirect("https://github.com/sevenc-nanashi/scribble"));
 
@@ -16,7 +17,5 @@ app.all("/image", async (c) => {
     return c.text("Failed to serve image", 500);
   }
 });
-
-vike(app);
 
 export default { fetch: app.fetch } satisfies Server;

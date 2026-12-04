@@ -7,6 +7,13 @@
     un-shadow="sm primary/50"
     un-sticky
   >
-    <h1 un-font="bold" un-text="lg primary">名前のない走り書き。</h1>
+    <h1 un-font="bold" un-text="xl primary" un-decoration="hover:underline">
+      <a
+        href="https://github.com/sevenc-nanashi/scribble"
+        rel="noopener noreferrer"
+        target="_blank"
+        >名前のない走り書き。</a
+      >
+    </h1>
   </header>
 </template>

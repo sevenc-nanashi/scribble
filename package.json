@@ -3,27 +3,27 @@
   "scripts": {
     "dev": "vike dev",
     "build": "vike build",
-    "preview": "vike build && vike preview"
+    "preview": "vike build && vike preview",
+    "typecheck": "tsrs --runExternalCode --fast"
   },
   "dependencies": {
-    "@vikejs/hono": "0.3.0",
-    "@vizejs/vite-plugin": "^0.158.0",
+    "@vikejs/hono": "0.4.1",
+    "@vizejs/vite-plugin": "^0.837.0",
     "hono": "^4.13.23",
-    "markdown-it": "^14.2.0",
+    "markdown-it": "^15.0.3",
     "octagonal-wheels": "^0.1.57",
-    "unocss": "^66.7.0",
-    "valibot": "^1.4.1",
-    "vike": "0.4.259",
-    "vike-vue": "^0.9.11",
-    "vue": "^3.5.34"
+    "unocss": "^66.13.0",
+    "valibot": "^1.5.0",
+    "vike": "0.4.270",
+    "vike-vue": "^0.9.16",
+    "vue": "^3.5.46"
   },
   "devDependencies": {
-    "@fontsource/m-plus-1p": "^5.2.9",
-    "@types/markdown-it": "^14.1.2",
-    "@types/node": "^25.9.1",
-    "@vitejs/plugin-vue": "^6.0.7",
-    "typescript": "^6.0.3",
-    "vite": "^8.0.14"
+    "@fontsource/m-plus-1p": "^5.3.0",
+    "@types/node": "^26.6.11",
+    "tsrs": "7.1.0-beta.tsrs9",
+    "vite": "^8.4.1",
+    "vize": "^0.837.0"
   },
   "type": "module"
 }
