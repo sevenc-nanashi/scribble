@@ -6,7 +6,9 @@
     "preview": "vike build && vike preview"
   },
   "dependencies": {
+    "@vikejs/hono": "0.3.0",
     "@vizejs/vite-plugin": "^0.158.0",
+    "hono": "^4.13.23",
     "markdown-it": "^14.2.0",
     "octagonal-wheels": "^0.1.57",
     "unocss": "^66.7.0",

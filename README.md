@@ -14,7 +14,10 @@ npm create vike@latest --- --vue
 
 ## Vike
 
-This app is ready to start. It's powered by [Vike](https://vike.dev) and [Vue](https://vuejs.org/guide/quick-start.html).
+This app uses [Hono](https://hono.dev) for HTTP routing and [Vike](https://vike.dev) with [Vue](https://vuejs.org/guide/quick-start.html) for page rendering. The server in `+server.ts` handles `/image` and delegates page requests to Vike.
+
+Run `aube install` to install dependencies, `aube run dev` for development, or
+`aube run preview` to build and preview the production app locally.
 
 ### Plus files
 
