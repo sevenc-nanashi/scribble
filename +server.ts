@@ -5,6 +5,8 @@ import { serveImage } from "./pages/image.server";
 
 const app = new Hono();
 
+app.get("/", (c) => c.redirect("https://github.com/sevenc-nanashi/scribble"));
+
 app.all("/image", async (c) => {
   const request = c.req.raw;
   try {
