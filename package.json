@@ -8,6 +8,7 @@
   "dependencies": {
     "@vizejs/vite-plugin": "^0.158.0",
     "markdown-it": "^14.2.0",
+    "octagonal-wheels": "^0.1.57",
     "unocss": "^66.7.0",
     "valibot": "^1.4.1",
     "vike": "0.4.259",

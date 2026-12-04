@@ -1,7 +1,7 @@
 <template>
   <article class="scribble-page">
     <header un-border-b="1 slate-200" un-mb="4" un-pb="2">
-      <h1 un-text="lg primary">
+      <h1 un-text="3xl primary">
         <template
           v-for="(line, index) in data.segments.slice(
             0,
@@ -19,38 +19,15 @@
       <p un-text="slate-500 xs">版：{{ data.revision }}</p>
     </header>
 
-    <div class="markdown-body" v-html="renderedContent" />
+    <div class="markdown-body" v-html="data.html" />
   </article>
 </template>
 
 <script setup lang="ts">
-import MarkdownIt from "markdown-it";
-import { computed } from "vue";
 import { useData } from "vike-vue/useData";
 import type { Data } from "./+data";
 
 const data = useData<Data>();
-const markdown = new MarkdownIt({
-  html: false,
-  linkify: true,
-  typographer: true,
-});
-
-const defaultLinkOpen =
-  markdown.renderer.rules.link_open ??
-  ((tokens, index, options, _env, self) =>
-    self.renderToken(tokens, index, options));
-
-markdown.renderer.rules.link_open = (tokens, index, options, env, self) => {
-  const token = tokens[index];
-  if (token === undefined) {
-    throw new Error("Link token is undefined");
-  }
-  token.attrSet("rel", "nofollow noopener noreferrer");
-  return defaultLinkOpen(tokens, index, options, env, self);
-};
-
-const renderedContent = computed(() => markdown.render(data.content));
 </script>
 
 <style scoped>
@@ -85,16 +62,17 @@ const renderedContent = computed(() => markdown.render(data.content));
   }
 
   &:deep(h1) {
-    font-size: 1.8rem;
+    @apply text-2xl;
   }
 
   &:deep(h2) {
     border-bottom: 1px solid theme("colors.slate.200");
-    font-size: 1.45rem;
+    @apply text-xl;
     padding-bottom: 0.25rem;
   }
 
   &:deep(h3) {
+    @apply text-lg;
     font-size: 1.2rem;
   }
 

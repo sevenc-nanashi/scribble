@@ -40,6 +40,11 @@ This app is ready to start. It's powered by [Vike](https://vike.dev) and [Vue](h
 
 SSR is enabled by default. You can [disable it](https://vike.dev/ssr) for all or specific pages.
 
+Set `IMAGE_SIGNING_SECRET` to a randomly generated secret in `.env` or in the
+production server environment. For example, generate it with `openssl rand -hex 32`.
+The server signs `/image` URLs for images embedded by published notes, looking
+in both `scribble/` and the vault's `画像/` folder.
+
 ### HTML Streaming
 
 You can [enable/disable HTML streaming](https://vike.dev/stream) for all or specific pages.

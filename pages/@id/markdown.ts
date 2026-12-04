@@ -1,0 +1,128 @@
+import { posix } from "node:path";
+import MarkdownIt from "markdown-it";
+import { imageUrl } from "../image.server";
+import { imagePrefix, listFiles, publishedPrefix } from "./sync";
+
+const markdown = new MarkdownIt({
+  html: false,
+  linkify: true,
+  typographer: true,
+  breaks: true,
+});
+const wikiLink =
+  /(!?)\[\[([^\[\]\n|#]*)(#[^\[\]\n|]+)?(?:\|([^\[\]\n]+))?\]\]/y;
+type WikiLink = {
+  embed: boolean;
+  target: string;
+  fragment: string;
+  alias: string | undefined;
+};
+
+markdown.inline.ruler.after("image", "wiki_link", (state, silent) => {
+  wikiLink.lastIndex = state.pos;
+  const match = wikiLink.exec(state.src);
+  if (!match || wikiLink.lastIndex > state.posMax) return false;
+  const [source, marker, path, fragment = "", alias] = match;
+  const target = path.trim();
+  const embed = marker === "!";
+  const { linkLevel } = state as typeof state & { linkLevel: number };
+  if ((!target && !fragment) || (!embed && linkLevel > 0)) return false;
+
+  if (!silent) {
+    const token = state.push("wiki_link", "", 0);
+    token.content = source;
+    token.meta = { embed, target, fragment, alias } satisfies WikiLink;
+  }
+  state.pos += source.length;
+  return true;
+});
+
+markdown.renderer.rules.link_open = (tokens, index, options, _env, self) => {
+  tokens[index].attrSet("rel", "nofollow noopener noreferrer");
+  return self.renderToken(tokens, index, options);
+};
+
+markdown.renderer.rules.wiki_link = (tokens, index, options, _env, self) => {
+  const token = tokens[index];
+  const text = markdown.utils.escapeHtml(token.content);
+  if (token.tag === "img") return self.renderToken(tokens, index, options);
+  if (token.tag === "a")
+    return `${self.renderToken(tokens, index, options)}${text}</a>`;
+  return text;
+};
+
+function resolveId(target: string, pageId: string, ids: string[]) {
+  const path = target.toLowerCase();
+  const relative = posix.join(posix.dirname(pageId), path);
+  const absolute = path.startsWith(publishedPrefix)
+    ? posix.normalize(path)
+    : posix.join(publishedPrefix, path);
+  const direct =
+    ids.find((id) => id.toLowerCase() === relative) ??
+    ids.find((id) => id.toLowerCase() === absolute) ??
+    ids.find((id) => id.toLowerCase() === path);
+  if (direct || path.startsWith(".")) return direct;
+
+  const matching = ids.filter((id) => id.toLowerCase().endsWith(`/${path}`));
+  if (matching.length === 1) return matching[0];
+}
+
+export async function renderMarkdown(content: string, pageId: string) {
+  const env = {};
+  const tokens = markdown.parse(content, env);
+  const links = tokens.flatMap(
+    (token) =>
+      token.children?.filter((child) => child.type === "wiki_link") ?? [],
+  );
+  const [ids, imageIds] = await Promise.all([
+    links.some((token) => (token.meta as WikiLink).target)
+      ? listFiles(publishedPrefix)
+      : [],
+    links.some((token) => (token.meta as WikiLink).embed)
+      ? listFiles(imagePrefix)
+      : [],
+  ]);
+  for (const token of links) {
+    const { embed, target, fragment, alias } = token.meta as WikiLink;
+    if (embed) {
+      const id =
+        resolveId(target, pageId, ids) ?? resolveId(target, pageId, imageIds);
+      if (!id) continue;
+      const src = imageUrl(id);
+      if (!src) continue;
+
+      const size = alias?.match(/^([1-9]\d*)(?:x([1-9]\d*))?$/);
+      token.tag = "img";
+      token.attrs = [
+        ["src", src],
+        ["alt", size || alias === undefined ? posix.basename(target) : alias],
+      ];
+      if (size) token.attrSet("width", size[1]);
+      if (size?.[2]) token.attrSet("height", size[2]);
+      continue;
+    }
+
+    const note = /\.md$/i.test(target) ? target : `${target}.md`;
+    const id = target ? resolveId(note, pageId, ids) : pageId;
+    if (!id) continue;
+    const path = target
+      ? `/${id.slice(publishedPrefix.length, -3).split("/").map(encodeURIComponent).join("/")}`
+      : "";
+    token.tag = "a";
+    token.nesting = 1;
+    token.attrSet(
+      "href",
+      fragment ? `${path}#${encodeURIComponent(fragment.slice(1))}` : path,
+    );
+    token.content = alias ?? (target || fragment.slice(1));
+  }
+
+  for (const [index, token] of tokens.entries()) {
+    if (token.type !== "heading_open") continue;
+    const children = tokens[index + 1].children;
+    if (children)
+      token.attrSet("id", children.map((child) => child.content).join(""));
+  }
+
+  return markdown.renderer.render(tokens, markdown.options, env);
+}
