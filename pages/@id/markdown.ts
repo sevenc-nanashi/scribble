@@ -124,5 +124,36 @@ export async function renderMarkdown(content: string, pageId: string) {
       token.attrSet("id", children.map((child) => child.content).join(""));
   }
 
-  return markdown.renderer.render(tokens, markdown.options, env);
+  const text = tokens
+    .map((token) => {
+      if (token.type === "inline" && token.children) {
+        return token.children
+          .map((child) => {
+            if (child.type === "softbreak" || child.type === "hardbreak")
+              return " ";
+            if (
+              child.type === "text" ||
+              child.type === "code_inline" ||
+              (child.type === "wiki_link" && !(child.meta as WikiLink).embed)
+            )
+              return child.content;
+            return "";
+          })
+          .join("");
+      }
+      if (token.type === "fence" || token.type === "code_block")
+        return token.content;
+      return "";
+    })
+    .join(" ")
+    .replace(/\s+/g, " ")
+    .trim();
+  const chars = [...text];
+  const description =
+    chars.length > 160 ? `${chars.slice(0, 159).join("")}…` : text;
+
+  return {
+    html: markdown.renderer.render(tokens, markdown.options, env),
+    description,
+  };
 }
