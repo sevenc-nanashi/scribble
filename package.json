@@ -10,8 +10,11 @@
   "dependencies": {
     "@vikejs/hono": "0.4.1",
     "@vizejs/vite-plugin": "^0.837.0",
+    "@vscode/markdown-it-katex": "^1.1.2",
     "hono": "^4.13.23",
+    "katex": "^0.16.47",
     "markdown-it": "^15.0.3",
+    "markdown-it-footnote": "^4.1.0",
     "octagonal-wheels": "^0.1.57",
     "unocss": "^66.13.0",
     "valibot": "^1.5.0",

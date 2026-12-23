@@ -25,6 +25,7 @@
 </template>
 
 <script setup lang="ts">
+import "katex/dist/katex.min.css";
 import { useData } from "vike-vue/useData";
 import type { Data } from "./+data";
 
@@ -42,12 +43,22 @@ const data = useData<Data>();
   line-height: 1.9;
   overflow-wrap: anywhere;
 
-  &:deep(*) {
+  &:deep(*:not(:where(.katex, .katex *))) {
     margin-block: 0;
   }
 
-  &:deep(* + *) {
+  &:deep(* + *:not(:where(.katex, .katex *))) {
     margin-block-start: 0.85rem;
+  }
+
+  &:deep(.katex-display) {
+    overflow-x: auto;
+    padding-block: 0.2em;
+  }
+
+  &:deep(.footnotes-list) {
+    list-style-type: decimal;
+    font-size: 0.9em;
   }
 
   &:deep(h1),

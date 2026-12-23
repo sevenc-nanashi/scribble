@@ -1,5 +1,7 @@
 import { posix } from "node:path";
+import katex from "@vscode/markdown-it-katex";
 import MarkdownIt from "markdown-it";
+import footnote from "markdown-it-footnote";
 import { imageUrl } from "../image.server";
 import { imagePrefix, listFiles, publishedPrefix } from "./sync";
 
@@ -8,7 +10,10 @@ const markdown = new MarkdownIt({
   linkify: true,
   typographer: true,
   breaks: true,
-});
+})
+  .use(katex, { throwOnError: false })
+  .use(footnote);
+
 const wikiLink =
   /(!?)\[\[([^\[\]\n|#]*)(#[^\[\]\n|]+)?(?:\|([^\[\]\n]+))?\]\]/y;
 type WikiLink = {
@@ -134,6 +139,8 @@ export async function renderMarkdown(content: string, pageId: string) {
             if (
               child.type === "text" ||
               child.type === "code_inline" ||
+              child.type === "math_inline" ||
+              child.type === "math_block" ||
               (child.type === "wiki_link" && !(child.meta as WikiLink).embed)
             )
               return child.content;
@@ -141,7 +148,11 @@ export async function renderMarkdown(content: string, pageId: string) {
           })
           .join("");
       }
-      if (token.type === "fence" || token.type === "code_block")
+      if (
+        token.type === "fence" ||
+        token.type === "code_block" ||
+        token.type === "math_block"
+      )
         return token.content;
       return "";
     })
