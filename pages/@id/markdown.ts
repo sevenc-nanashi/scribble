@@ -19,6 +19,22 @@ const markdown = new MarkdownIt({
   })
   .use(footnote);
 
+// 注釈の括弧を句読点として扱うと、前後に空白のない日本語で ~~ が対応しない。
+markdown.inline.ruler2.before("balance_pairs", "footnote_strike", (state) => {
+  function adjust(delimiters: typeof state.delimiters) {
+    for (const delimiter of delimiters) {
+      const { token } = delimiter;
+      if (state.tokens[token].content !== "~~") continue;
+      if (state.tokens[token - 1]?.type === "footnote_ref") delimiter.close = true;
+      if (state.tokens[token + 1]?.type === "footnote_ref") delimiter.open = true;
+    }
+  }
+  adjust(state.delimiters);
+  for (const meta of state.tokens_meta) {
+    if (meta?.delimiters) adjust(meta.delimiters);
+  }
+});
+
 const wikiLink =
   /(!?)\[\[([^\[\]\n|#]*)(#[^\[\]\n|]+)?(?:\|([^\[\]\n]+))?\]\]/y;
 type WikiLink = {
