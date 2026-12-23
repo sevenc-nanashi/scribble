@@ -46,7 +46,7 @@ const data = useData<Data>();
     margin-block: 0;
   }
 
-  &:deep(* + *:not(:where(.katex, .katex *))) {
+  &:deep(* + *:not(:where(br, .katex, .katex *))) {
     margin-block-start: 0.85rem;
   }
 
