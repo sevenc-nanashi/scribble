@@ -1,3 +1,4 @@
+import { env } from "cloudflare:workers";
 import * as v from "valibot";
 
 export const publishedPrefix = "scribble/";
@@ -20,10 +21,10 @@ const chunksSchema = v.object({
 });
 
 function syncFetch(path: string, body?: object) {
-  return fetch(`${import.meta.env.SYNC_ROOT}/${path}`, {
+  return fetch(`${env.SYNC_ROOT}/${path}`, {
     method: body === undefined ? "GET" : "POST",
     headers: {
-      Authorization: `Basic ${btoa(`${process.env.SYNC_USER}:${process.env.SYNC_PASS}`)}`,
+      Authorization: `Basic ${btoa(`${env.SYNC_USER}:${env.SYNC_PASS}`)}`,
       "Content-Type": "application/json",
     },
     body: JSON.stringify(body),

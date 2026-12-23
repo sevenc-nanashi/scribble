@@ -1,6 +1,7 @@
 import { Buffer } from "node:buffer";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { posix } from "node:path";
+import { env } from "cloudflare:workers";
 import { decodeBinary } from "octagonal-wheels/binary";
 import * as v from "valibot";
 import { getChunks, getFile, imagePrefix, publishedPrefix } from "./@id/sync";
@@ -30,7 +31,7 @@ function imageType(path: string) {
 }
 
 function sign(path: string) {
-  const secret = process.env.IMAGE_SIGNING_SECRET;
+  const secret = env.IMAGE_SIGNING_SECRET;
   if (!secret) throw new Error("IMAGE_SIGNING_SECRET is required");
   return createHmac("sha256", secret).update(path).digest();
 }
