@@ -40,7 +40,6 @@ const data = useData<Data>();
 }
 .markdown-body {
   color: theme("colors.slate.900");
-  line-height: 1.9;
   overflow-wrap: anywhere;
 
   &:deep(*:not(:where(.katex, .katex *))) {
