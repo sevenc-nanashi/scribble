@@ -44,6 +44,6 @@ const vikeCloudflareOutput: Plugin = {
 export default defineConfig(({ isPreview }) => {
   const workers = cloudflare({ viteEnvironment: { name: "ssr" } });
   return {
-    plugins: isPreview ? [workers] : [workers, vike(), vize(), unocss(), vikeCloudflareOutput],
+    plugins: isPreview ? [workers] : [vike(), workers, vize(), unocss(), vikeCloudflareOutput],
   };
 });
