@@ -1,9 +1,12 @@
 import { posix } from "node:path";
-import katex from "@vscode/markdown-it-katex";
+import katexModule from "@vscode/markdown-it-katex";
 import MarkdownIt from "markdown-it";
 import footnote from "markdown-it-footnote";
 import { imageUrl } from "../image.server";
 import { imagePrefix, listFiles, publishedPrefix } from "./sync";
+
+// Vite の開発時は CommonJS の exports.default がそのまま渡される。
+const katex = katexModule as typeof katexModule | { default: typeof katexModule };
 
 const markdown = new MarkdownIt({
   html: false,
@@ -11,7 +14,9 @@ const markdown = new MarkdownIt({
   typographer: true,
   breaks: true,
 })
-  .use(katex, { throwOnError: false })
+  .use(typeof katex === "function" ? katex : katex.default, {
+    throwOnError: false,
+  })
   .use(footnote);
 
 const wikiLink =

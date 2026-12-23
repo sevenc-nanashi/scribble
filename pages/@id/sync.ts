@@ -20,7 +20,7 @@ const chunksSchema = v.object({
 });
 
 function syncFetch(path: string, body?: object) {
-  return fetch(`${process.env.SYNC_ROOT}/${path}`, {
+  return fetch(`${import.meta.env.SYNC_ROOT}/${path}`, {
     method: body === undefined ? "GET" : "POST",
     headers: {
       Authorization: `Basic ${btoa(`${process.env.SYNC_USER}:${process.env.SYNC_PASS}`)}`,
