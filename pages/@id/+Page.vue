@@ -160,6 +160,56 @@ const data = useData<Data>();
     font-weight: 700;
   }
 
+  &:deep(a.link-preview) {
+    display: inline-flex;
+    vertical-align: middle;
+    align-items: center;
+    justify-content: space-between;
+    box-sizing: border-box;
+    width: 100%;
+    border: 1px solid theme("colors.slate.200");
+    border-radius: 0.5rem;
+    color: inherit;
+    text-decoration: none;
+    overflow: hidden;
+  }
+
+  &:deep(.link-preview:is(:hover, :focus-visible)) {
+    border-color: theme("colors.primary");
+  }
+
+  &:deep(.link-preview > span) {
+    min-width: 0;
+    padding: 0.85rem 1rem;
+    display: grid;
+    gap: 0.3rem;
+    font-size: 0.875rem;
+    color: theme("colors.slate.600");
+  }
+
+  &:deep(.link-preview > span > *) {
+    margin: 0;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+
+  &:deep(.link-preview strong) {
+    color: theme("colors.slate.900");
+    font-size: 1rem;
+  }
+
+  &:deep(.link-preview > img) {
+    margin: 0;
+    width: 32%;
+    flex: none;
+    contain: size;
+    align-self: stretch;
+    object-fit: cover;
+    border-radius: 0;
+  }
+
   &:deep(iframe) {
     aspect-ratio: 16 / 9;
     border: 0;

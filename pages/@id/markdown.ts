@@ -3,6 +3,7 @@ import katexModule from "@vscode/markdown-it-katex";
 import MarkdownIt from "markdown-it";
 import footnote from "markdown-it-footnote";
 import { imageUrl } from "../image.server";
+import { getPreview } from "./ogp.server";
 import { imagePrefix, listFiles, publishedPrefix } from "./sync";
 
 // Vite の開発時は CommonJS の exports.default がそのまま渡される。
@@ -89,12 +90,13 @@ function videoPlayer(href: string) {
     };
 }
 
-markdown.core.ruler.after("linkify", "video", (state) => {
+async function embedPreviews(tokens: ReturnType<typeof markdown.parse>) {
+  const previews = new Map<string, ReturnType<typeof getPreview>>();
+  const updates: Promise<void>[] = [];
   const breaks = new Set(["softbreak", "hardbreak"]);
-  for (const [index, token] of state.tokens.entries()) {
+  for (const [index, token] of tokens.entries()) {
     const children = token.children;
-    if (!children || state.tokens[index - 1]?.type !== "paragraph_open")
-      continue;
+    if (!children || tokens[index - 1]?.type !== "paragraph_open") continue;
     for (let i = 0; i < children.length; i++) {
       const link = children[i];
       if (
@@ -106,15 +108,41 @@ markdown.core.ruler.after("linkify", "video", (state) => {
       )
         continue;
       const href = link.attrGet("href");
-      if (typeof href !== "string") continue;
+      if (typeof href !== "string" || !/^https?:\/\//i.test(href)) continue;
       const player = videoPlayer(href);
-      if (!player) continue;
-      const frame = new state.Token("html_inline", "iframe", 0);
-      frame.content = `<iframe src="${player.src}" title="${player.title}" loading="lazy" allowfullscreen></iframe>`;
-      children.splice(i, 3, frame);
+      if (player) {
+        link.type = "html_inline";
+        link.content = `<iframe src="${player.src}" title="${player.title}" loading="lazy" allowfullscreen></iframe>`;
+        children.splice(i + 1, 2);
+        continue;
+      }
+      const label = children[i + 1];
+      let preview = previews.get(href);
+      if (!preview) {
+        if (previews.size >= 12) continue;
+        preview = getPreview(href);
+        previews.set(href, preview);
+      }
+      updates.push(
+        preview.then((data) => {
+          if (!data) return;
+          const escape = (value: string) =>
+            markdown.utils.escapeHtml(markdown.utils.unescapeAll(value));
+          const description = data.description
+            ? `<span>${escape(data.description)}</span>`
+            : "";
+          const image = data.image
+            ? `<img src="${escape(data.image)}" alt="" loading="lazy" referrerpolicy="no-referrer">`
+            : "";
+          link.attrSet("class", "link-preview");
+          label.type = "html_inline";
+          label.content = `<span><strong>${escape(data.title)}</strong>${description}<small>${escape(new URL(href).hostname)}</small></span>${image}`;
+        }),
+      );
     }
   }
-});
+  await Promise.all(updates);
+}
 
 markdown.renderer.rules.link_open = (tokens, index, options, _env, self) => {
   tokens[index].attrSet("rel", "nofollow noopener noreferrer");
@@ -160,6 +188,7 @@ export async function renderMarkdown(content: string, pageId: string) {
     links.some((token) => (token.meta as WikiLink).embed)
       ? listFiles(imagePrefix)
       : [],
+    embedPreviews(tokens),
   ]);
   for (const token of links) {
     const { embed, target, fragment, alias } = token.meta as WikiLink;
