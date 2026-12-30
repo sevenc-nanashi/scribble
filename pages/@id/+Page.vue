@@ -160,6 +160,14 @@ const data = useData<Data>();
     font-weight: 700;
   }
 
+  &:deep(iframe) {
+    aspect-ratio: 16 / 9;
+    border: 0;
+    border-radius: 0.5rem;
+    vertical-align: middle;
+    width: 100%;
+  }
+
   &:deep(img) {
     border-radius: 0.5rem;
     max-width: 100%;

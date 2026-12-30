@@ -63,6 +63,59 @@ markdown.inline.ruler.after("image", "wiki_link", (state, silent) => {
   return true;
 });
 
+function videoPlayer(href: string) {
+  const url = URL.parse(href);
+  if (!url || !["http:", "https:"].includes(url.protocol)) return;
+  const { hostname, pathname, searchParams } = url;
+  const path = hostname + pathname;
+  const youtube = /^(?:(?:www|m)\.)?youtube\.com\/watch$/.test(path)
+    ? searchParams.get("v")
+    : path.match(
+        /^(?:youtu\.be|(?:(?:www|m)\.)?youtube\.com\/(?:shorts|live|embed))\/([^/]+)$/,
+      )?.[1];
+  if (youtube && /^[\w-]{11}$/.test(youtube))
+    return {
+      title: "YouTube",
+      src: `https://www.youtube-nocookie.com/embed/${youtube}`,
+    };
+
+  const nico = path.match(
+    /^(?:nico\.ms|(?:(?:www|sp)\.)?nicovideo\.jp\/watch)\/((?:sm|so|nm)?\d+)$/,
+  );
+  if (nico)
+    return {
+      title: "ニコニコ動画",
+      src: `https://embed.nicovideo.jp/watch/${nico[1]}`,
+    };
+}
+
+markdown.core.ruler.after("linkify", "video", (state) => {
+  const breaks = new Set(["softbreak", "hardbreak"]);
+  for (const [index, token] of state.tokens.entries()) {
+    const children = token.children;
+    if (!children || state.tokens[index - 1]?.type !== "paragraph_open")
+      continue;
+    for (let i = 0; i < children.length; i++) {
+      const link = children[i];
+      if (
+        link.type !== "link_open" ||
+        link.markup !== "linkify" ||
+        (i > 0 && !breaks.has(children[i - 1].type)) ||
+        children[i + 2]?.type !== "link_close" ||
+        (children[i + 3] && !breaks.has(children[i + 3].type))
+      )
+        continue;
+      const href = link.attrGet("href");
+      if (typeof href !== "string") continue;
+      const player = videoPlayer(href);
+      if (!player) continue;
+      const frame = new state.Token("html_inline", "iframe", 0);
+      frame.content = `<iframe src="${player.src}" title="${player.title}" loading="lazy" allowfullscreen></iframe>`;
+      children.splice(i, 3, frame);
+    }
+  }
+});
+
 markdown.renderer.rules.link_open = (tokens, index, options, _env, self) => {
   tokens[index].attrSet("rel", "nofollow noopener noreferrer");
   return self.renderToken(tokens, index, options);
